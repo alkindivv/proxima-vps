@@ -1,41 +1,41 @@
 # Proxima VPS Setup Skill
 
-Skill ini dipakai untuk membantu AI agent seperti OpenClaw, Hermes Agent, atau agent lain yang mendukung AgentSkills agar bisa men-setup **Proxima di VPS Ubuntu** dengan GUI remote dan MCP access yang aman.
+This skill is used to help AI agents such as OpenClaw, Hermes Agent, or other agents that support AgentSkills to set up **Proxima on an Ubuntu VPS** with remote GUI and secure MCP access.
 
-## Tujuan
+## Purpose
 
-Skill ini membimbing agent untuk:
+This skill guides the agent to:
 
-- install dan menjalankan Proxima di VPS
-- menjalankan Electron sebagai **user non-root**
-- menyiapkan GUI virtual dengan **XFCE + Xvfb**
-- membuka akses remote lewat:
-  - **VNC** di `127.0.0.1:5902`
-  - **noVNC** di `127.0.0.1:6081`
-- mengaktifkan **REST API** di `127.0.0.1:3210`
-- menyediakan **MCP via SSH stdio** lewat command:
+- Install and run Proxima on a VPS
+- Run Electron as a **non-root user**
+- Set up a virtual GUI with **XFCE + Xvfb**
+- Open remote access via:
+  - **VNC** on `127.0.0.1:5902`
+  - **noVNC** on `127.0.0.1:6081`
+- Enable **REST API** on `127.0.0.1:3210`
+- Provide **MCP via SSH stdio** using the command:
 
 ```bash
 ssh -T proxima-vps proxima-mcp
 ```
 
-- menyiapkan config untuk IDE lokal seperti:
+- Prepare config for local IDEs such as:
   - Antigravity
   - Windsurf
   - Zed
 
-## Kapan dipakai
+## When to Use
 
-Gunakan skill ini ketika user meminta salah satu dari hal berikut:
+Use this skill when the user requests any of the following:
 
-- install Proxima di VPS
-- setup GUI remote untuk Proxima
-- mengatasi error Electron root / sandbox
-- membuat REST Proxima bisa diakses dari laptop lewat SSH tunnel
-- membuat MCP Proxima bisa dipakai dari IDE lokal
-- troubleshooting koneksi MCP, noVNC, VNC, atau REST
+- Install Proxima on a VPS
+- Set up remote GUI for Proxima
+- Fix Electron root / sandbox errors
+- Make Proxima REST accessible from a laptop via SSH tunnel
+- Make Proxima MCP usable from a local IDE
+- Troubleshoot MCP, noVNC, VNC, or REST connection issues
 
-## Struktur skill
+## Skill Structure
 
 ```text
 proxima-vps-setup/
@@ -48,83 +48,83 @@ proxima-vps-setup/
     └── troubleshooting.md
 ```
 
-## Isi file
+## File Contents
 
 ### `SKILL.md`
-Entry point utama skill. Menjelaskan trigger, aturan inti, workflow, dan file referensi yang harus dibaca agent.
+The main skill entry point. Describes triggers, core rules, workflow, and reference files the agent must read.
 
 ### `references/security-and-architecture.md`
-Menjelaskan:
-- arsitektur deployment
-- batas exposure yang aman
-- caveat keamanan Proxima
-- caveat model routing / `/v1/models`
+Covers:
+- Deployment architecture
+- Safe exposure boundaries
+- Proxima security caveats
+- Model routing / `/v1/models` caveats
 
 ### `references/server-setup-runbook.md`
-Runbook server-side lengkap:
-- package Ubuntu yang harus diinstall
-- pembuatan user `proxima`
-- setup Node global untuk non-root
-- service systemd GUI
-- service `proxima-app`
-- wrapper `proxima-mcp`
-- validasi akhir
+Complete server-side runbook:
+- Ubuntu packages to install
+- Creating the `proxima` user
+- Global Node setup for non-root
+- Systemd GUI service
+- `proxima-app` service
+- `proxima-mcp` wrapper
+- Final validation
 
 ### `references/local-access-and-mcp.md`
-Menjelaskan:
-- SSH tunnel untuk GUI/REST
-- config `~/.ssh/config`
-- config MCP untuk Antigravity, Windsurf, Zed
-- cara test MCP dari IDE
+Covers:
+- SSH tunnel for GUI/REST
+- `~/.ssh/config` configuration
+- MCP config for Antigravity, Windsurf, and Zed
+- How to test MCP from an IDE
 
 ### `references/troubleshooting.md`
-Berisi kasus umum seperti:
-- `curl localhost:3210` gagal dari laptop
-- Electron error root sandbox
-- MCP IDE gagal connect
-- `ERR_INVALID_HTTP_RESPONSE` di port 5902
-- noVNC clipboard jelek
+Contains common cases such as:
+- `curl localhost:3210` fails from laptop
+- Electron root sandbox error
+- MCP IDE fails to connect
+- `ERR_INVALID_HTTP_RESPONSE` on port 5902
+- Poor noVNC clipboard behavior
 
-## Prinsip arsitektur
+## Architecture Principles
 
-Skill ini mengikuti prinsip berikut:
+This skill follows these principles:
 
-1. **Jangan jalankan Electron sebagai root**
-2. **Jangan expose port sensitif ke internet publik**
-3. **Bind semua service ke loopback bila memungkinkan**
-4. **Gunakan SSH tunnel untuk GUI dan REST**
-5. **Gunakan SSH stdio untuk MCP**, bukan public TCP port
-6. **Verifikasi hasil nyata**, bukan asumsi
+1. **Never run Electron as root**
+2. **Never expose sensitive ports to the public internet**
+3. **Bind all services to loopback where possible**
+4. **Use SSH tunnel for GUI and REST**
+5. **Use SSH stdio for MCP**, not a public TCP port
+6. **Verify actual results**, not assumptions
 
-## End state yang diharapkan
+## Expected End State
 
-Setup dianggap selesai jika:
+Setup is considered complete when:
 
-- `proxima-app.service` aktif
-- `127.0.0.1:3210` aktif untuk REST
-- `127.0.0.1:5902` aktif untuk VNC
-- `127.0.0.1:6081` aktif untuk noVNC
-- `ssh -T proxima-vps proxima-mcp` berhasil
-- IDE lokal bisa mendeteksi MCP server `proxima-vps`
+- `proxima-app.service` is active
+- `127.0.0.1:3210` is active for REST
+- `127.0.0.1:5902` is active for VNC
+- `127.0.0.1:6081` is active for noVNC
+- `ssh -T proxima-vps proxima-mcp` succeeds
+- Local IDE can detect MCP server `proxima-vps`
 
-## Catatan keamanan
+## Security Notes
 
-Skill ini tidak menyatakan Proxima sebagai aplikasi yang sepenuhnya aman.
+This skill does not claim Proxima is a fully secure application.
 
-Posisi yang benar:
-- relatif aman untuk download source
-- tidak ideal untuk mesin utama / laptop utama
-- lebih cocok dijalankan di VPS atau VM terisolasi
-- tetap ada risiko operasional karena browser automation, session cookies, file access, dan temuan bypass TLS di audit sebelumnya
+The correct stance:
+- Relatively safe to download the source
+- Not ideal for a primary machine / main laptop
+- Better suited to run on a VPS or isolated VM
+- Residual operational risk remains due to browser automation, session cookies, file access, and TLS bypass findings in prior audits
 
 ## Packaging
 
-Skill package hasil build tersedia sebagai:
+The built skill package is available at:
 
 ```text
 /root/.openclaw/workspace/dist/proxima-vps-setup.skill
 ```
 
-## Ringkas
+## Summary
 
-Kalau agent lain diberi skill ini, seharusnya agent bisa mengerjakan setup Proxima VPS dari awal sampai siap dipakai melalui GUI, REST, dan MCP tanpa perlu dipandu ulang lewat banyak prompt kecil.
+When another agent is given this skill, it should be able to complete the Proxima VPS setup from scratch — fully ready via GUI, REST, and MCP — without needing to be guided again through many small prompts.
